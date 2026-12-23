@@ -3,7 +3,7 @@ import SwiftData
 import SwiftUI
 
 @main
-struct VoiceNotesApp: App {
+struct BebeApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
 

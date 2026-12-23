@@ -30,7 +30,7 @@ struct SonioxClient {
 
     func uploadRequest() throws -> (URLRequest, boundary: String) {
         var request = try request(path: "/v1/files", method: "POST")
-        let boundary = "VoiceNotes-\(UUID().uuidString)"
+        let boundary = "bebe-\(UUID().uuidString)"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         return (request, boundary)
     }

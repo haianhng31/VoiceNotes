@@ -108,7 +108,7 @@ struct WallpaperEditorView: View {
             .buttonStyle(NeoIconButtonStyle(size: 40))
             .accessibilityLabel("Back")
             Text("Wallpaper")
-                .font(.title.weight(.black))
+                .font(.title.weight(.semibold))
                 .foregroundStyle(Neo.ink)
             Spacer()
             Button("Save") {
@@ -127,7 +127,7 @@ struct WallpaperEditorView: View {
                     BitmapGlyph(bitmap: previewBitmap, size: CGFloat(WallpaperStore.size), pixels: WallpaperStore.size)
                 } else {
                     Image(systemName: "photo")
-                        .font(.largeTitle.weight(.bold))
+                        .font(.largeTitle.weight(.semibold))
                         .foregroundStyle(Neo.muted)
                         .frame(width: CGFloat(WallpaperStore.size), height: CGFloat(WallpaperStore.size))
                 }
@@ -139,7 +139,7 @@ struct WallpaperEditorView: View {
                 NeoTag(text: isDirty ? "Unsaved" : (wallpaper.bitmap == nil ? "None" : "On device"), fill: isDirty ? Neo.yellow : Neo.greenSoft)
                 Spacer()
                 Text("\(WallpaperStore.size) x \(WallpaperStore.size)")
-                    .font(.caption.weight(.bold))
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(Neo.muted)
             }
         }
@@ -170,7 +170,7 @@ struct WallpaperEditorView: View {
             }
             if let conversionError {
                 Text(conversionError)
-                    .font(.footnote.weight(.bold))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(Neo.red)
             }
         }
@@ -220,7 +220,7 @@ struct WallpaperEditorView: View {
             Toggle(isOn: $extractSubject) {
                 HStack(spacing: 8) {
                     Text("Extract main subject")
-                        .font(.body.weight(.bold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(Neo.ink)
                     if extracting {
                         ProgressView()

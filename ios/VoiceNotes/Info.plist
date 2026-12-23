@@ -4,8 +4,8 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.ntna.VoiceNotes.transcription.refresh</string>
-		<string>com.ntna.VoiceNotes.transcription.process</string>
+		<string>com.haianhng31.bebe.transcription.refresh</string>
+		<string>com.haianhng31.bebe.transcription.process</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>

@@ -12,12 +12,12 @@ struct DayPickerCard: View {
                 .ignoresSafeArea()
             VStack(spacing: 20) {
                 Text("Add to page")
-                    .font(.title2.weight(.black))
+                    .font(.title2.weight(.semibold))
                     .foregroundStyle(Neo.ink)
                 HStack(spacing: 12) {
                     dayButton(offset: -1)
                     Text(DayKey.shortLabel(dayKey))
-                        .font(.headline.weight(.black))
+                        .font(.headline.weight(.semibold))
                         .foregroundStyle(Neo.ink)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity)

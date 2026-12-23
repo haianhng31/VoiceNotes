@@ -92,7 +92,7 @@ struct NoteEditorView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
                     Text(note.createdAt.formatted(.dateTime.month(.wide).day().year().hour().minute()))
-                        .font(.footnote.weight(.bold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(Neo.muted)
                     if mood != 0 {
                         MoodGlyph(mood: mood, size: 16)
@@ -105,7 +105,7 @@ struct NoteEditorView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { focus = nil }
                 TextField("Title", text: $title, axis: .vertical)
-                    .font(.title.weight(.black))
+                    .font(.title.weight(.semibold))
                     .foregroundStyle(Neo.ink)
                     .focused($focus, equals: .title)
                     .submitLabel(.next)
@@ -245,7 +245,7 @@ struct NoteEditorView: View {
             Slider(value: Binding(get: { player.progress }, set: { player.seek(to: $0) }), in: 0...1)
                 .tint(Neo.ink)
             Text(durationText(currentSeconds))
-                .font(.caption.weight(.bold).monospacedDigit())
+                .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(Neo.ink)
         }
         .padding(12)
@@ -281,7 +281,7 @@ struct NoteEditorView: View {
                 Spacer()
             }
         }
-        .font(.footnote.weight(.bold))
+        .font(.footnote.weight(.semibold))
         .foregroundStyle(Neo.ink)
         .padding(12)
         .neoCard(note.transcription == .failed ? Neo.red : Neo.yellow)

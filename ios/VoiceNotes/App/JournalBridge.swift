@@ -75,7 +75,9 @@ struct JournalBridge: ViewModifier {
             var descriptor = FetchDescriptor<Note>(predicate: #Predicate { $0.id == uuid })
             descriptor.fetchLimit = 1
             guard let note = try? container.mainContext.fetch(descriptor).first else { return nil }
-            let mood = container.mainContext.mood(for: note.dayKey)
+            // The journal counts 1 as the best mood; the editor's icons count 5 as the best.
+            let logged = host.mood(on: note.dayKey)
+            let mood = logged == 0 ? 0 : 6 - logged
             return hosted(NoteEditorView(note: note, mood: mood))
         }
         host.newVoiceNote = {
@@ -88,20 +90,24 @@ struct JournalBridge: ViewModifier {
             hosted(DayCanvasView(dayKey: dayKey))
         }
         host.recorderSettings = {
-            hosted(
-                NavigationStack {
-                    SettingsView()
-                        .toolbar(.hidden, for: .navigationBar)
-                        .navigationDestination(for: MoodIconDestination.self) { destination in
-                            MoodIconEditorView(mood: destination.mood)
-                        }
-                        .navigationDestination(for: WallpaperDestination.self) { _ in
-                            WallpaperEditorView()
-                        }
-                }
-                .tint(Neo.ink)
-                .fontDesign(.rounded)
-            )
+            hosted(RecorderSettings())
         }
+        host.transcribe = { wav in
+            try await QuickTranscription.run(wav: wav, settings: settings)
+        }
+        importOldMoods()
+    }
+
+    /// Moods used to be kept per day by the recorder half of the app. They now live in the journal,
+    /// so days that only have an old mood are carried over once.
+    private func importOldMoods() {
+        let key = "importedDayMoods"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        let moods = (try? context.fetch(FetchDescriptor<DayMood>())) ?? []
+        for entry in moods where (1...5).contains(entry.mood) {
+            // Old moods ran from 1 (worst) to 5 (best); the journal runs the other way.
+            BebeHost.shared.importMood(date: entry.dayKey, mood: 6 - entry.mood)
+        }
+        UserDefaults.standard.set(true, forKey: key)
     }
 }

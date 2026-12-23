@@ -6,9 +6,9 @@ import UIKit
 
 @Observable
 final class TranscriptionService {
-    static let refreshTaskId = "com.ntna.VoiceNotes.transcription.refresh"
-    static let processingTaskId = "com.ntna.VoiceNotes.transcription.process"
-    private static let sessionId = "com.ntna.VoiceNotes.soniox"
+    static let refreshTaskId = "com.haianhng31.bebe.transcription.refresh"
+    static let processingTaskId = "com.haianhng31.bebe.transcription.process"
+    private static let sessionId = "com.haianhng31.bebe.soniox"
 
     private(set) var activeCount = 0
 

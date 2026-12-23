@@ -12,7 +12,6 @@ struct SettingsView: View {
     @State private var reminderDenied = false
     @State private var editingActivities = false
     @State private var editingHabits = false
-    @State private var showingRecorder = false
     @State private var sonioxKey = Keychain.get(Keychain.sonioxAccount)
     @AppStorage("dictationLanguages") private var dictationLanguages = ""
     @AppStorage("lastBackupExport") private var lastExport = 0.0
@@ -74,14 +73,8 @@ struct SettingsView: View {
                             .buttonStyle(TabChipStyle(isOn: true))
                         }
                     }
-                    if BebeHost.shared.recorderSettings != nil {
-                        SettingsSection(title: "Recorder and voice notes") {
-                            Text("Pair the recorder, choose its wallpaper and mood faces, and set up transcription.")
-                                .font(.system(size: 13))
-                                .foregroundStyle(Palette.gray)
-                            Button("Recorder and transcription") { showingRecorder = true }
-                                .buttonStyle(TabChipStyle(isOn: true))
-                        }
+                    if let sections = BebeHost.shared.recorderSettings?() {
+                        sections
                     } else {
                     SettingsSection(title: "Dictation") {
                         Text("The microphone button on a note records your voice and sends the recording to Soniox to be turned into text. It needs your own Soniox API key, which is kept in this device's keychain.")
@@ -139,7 +132,7 @@ struct SettingsView: View {
                         }
                     }
                     SettingsSection(title: "Privacy") {
-                        SettingsRow(label: "Storage", value: "On this iPhone only")
+                        SettingsRow(label: "Storage", value: "Your devices and your iCloud")
                     }
                     #if DEBUG
                     SettingsSection(title: "Developer") {
@@ -153,11 +146,6 @@ struct SettingsView: View {
             }
         }
         .background(Palette.window.ignoresSafeArea())
-        .sheet(isPresented: $showingRecorder) {
-            if let settings = BebeHost.shared.recorderSettings?() {
-                settings
-            }
-        }
         .sheet(isPresented: $editingHabits) {
             HabitsEditor()
                 .environmentObject(store)
@@ -250,11 +238,17 @@ extension SettingsView {
     }
 }
 
-struct SettingsSection<Content: View>: View {
+/// A titled white card on the Settings screen. Public so the app's own sections look the same.
+public struct SettingsSection<Content: View>: View {
     let title: String
-    @ViewBuilder var content: Content
+    let content: Content
 
-    var body: some View {
+    public init(title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).sectionLabel()
             content

@@ -28,7 +28,6 @@ public struct BebeRootView: View {
 struct RootView: View {
     @ObservedObject private var host = BebeHost.shared
     @State private var openVoice: VoiceTarget?
-    @State private var showingRecorder = false
     @StateObject private var store: JournalStore
     @StateObject private var search: SearchModel
     @StateObject private var sync: CloudSync
@@ -73,11 +72,6 @@ struct RootView: View {
                 VoiceDetail(id: target.id)
                     .environmentObject(store)
                     .page()
-            }
-        }
-        .sheet(isPresented: $showingRecorder) {
-            if let settings = host.recorderSettings?() {
-                settings
             }
         }
         .environmentObject(store)
@@ -142,7 +136,7 @@ struct RootView: View {
             Spacer()
             if let recorder = host.recorder {
                 Button {
-                    showingRecorder = true
+                    showingSettings = true
                 } label: {
                     HStack(spacing: 6) {
                         Circle().fill(recorder.connected ? Color(hex: 0x2E9E5B) : Palette.gray.opacity(0.5)).frame(width: 7, height: 7)

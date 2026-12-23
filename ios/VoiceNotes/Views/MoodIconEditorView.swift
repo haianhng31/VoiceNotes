@@ -72,7 +72,7 @@ struct MoodIconEditorView: View {
             .buttonStyle(NeoIconButtonStyle(size: 40))
             .accessibilityLabel("Back")
             Text("Mood \(mood)")
-                .font(.title.weight(.black))
+                .font(.title.weight(.semibold))
                 .foregroundStyle(Neo.ink)
             Spacer()
             Button("Save") {
@@ -95,7 +95,7 @@ struct MoodIconEditorView: View {
                         .padding(4)
                         .neoChip()
                     Text("1:1")
-                        .font(.caption2.weight(.bold))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(Neo.muted)
                 }
             }
@@ -117,7 +117,7 @@ struct MoodIconEditorView: View {
                             .scaledToFit()
                     } else {
                         Image(systemName: "photo")
-                            .font(.title.weight(.bold))
+                            .font(.title.weight(.semibold))
                             .foregroundStyle(Neo.muted)
                     }
                 }
@@ -135,7 +135,7 @@ struct MoodIconEditorView: View {
             }
             if let conversionError {
                 Text(conversionError)
-                    .font(.footnote.weight(.bold))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(Neo.red)
             }
         }
@@ -152,7 +152,7 @@ struct MoodIconEditorView: View {
             Toggle(isOn: $extractSubject) {
                 HStack(spacing: 8) {
                     Text("Extract main subject")
-                        .font(.body.weight(.bold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(Neo.ink)
                     if extracting {
                         ProgressView()

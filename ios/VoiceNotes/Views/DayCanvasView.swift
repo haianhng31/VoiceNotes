@@ -149,7 +149,7 @@ struct DayCanvasPage: View {
             .buttonStyle(NeoIconButtonStyle(size: 40))
             .accessibilityLabel("Back")
             Text(title)
-                .font(.headline.weight(.black))
+                .font(.headline.weight(.semibold))
                 .foregroundStyle(Neo.ink)
                 .lineLimit(1)
             Spacer()
@@ -187,11 +187,11 @@ struct DayCanvasPage: View {
             .offset(live.pan)
             .frame(width: container.width, height: container.height)
             .clipShape(RoundedRectangle(cornerRadius: Neo.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Neo.radius, style: .continuous).strokeBorder(Neo.ink, lineWidth: 3))
+            .overlay(RoundedRectangle(cornerRadius: Neo.radius, style: .continuous).strokeBorder(Neo.line, lineWidth: 1))
             .overlay {
                 if placed.isEmpty {
                     Text("Tap + to add a photo")
-                        .font(.subheadline.weight(.bold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Neo.muted)
                         .allowsHitTesting(false)
                 }
@@ -261,7 +261,9 @@ struct DayCanvasPage: View {
                     Button {
                         setPaper(option)
                     } label: {
-                        NeoSurface(fill: option.color, radius: Neo.chipRadius, border: option == paper ? 3 : Neo.chipBorder)
+                        RoundedRectangle(cornerRadius: Neo.chipRadius, style: .continuous)
+                            .fill(option.color)
+                            .overlay(RoundedRectangle(cornerRadius: Neo.chipRadius, style: .continuous).strokeBorder(option == paper ? Neo.ink : Neo.line, lineWidth: option == paper ? 2 : 1))
                             .frame(height: 40)
                     }
                     .buttonStyle(.plain)
@@ -281,9 +283,9 @@ struct DayCanvasPage: View {
                             }
                             .frame(width: 72, height: 48)
                             .clipShape(RoundedRectangle(cornerRadius: Neo.chipRadius, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: Neo.chipRadius, style: .continuous).strokeBorder(Neo.ink, lineWidth: option == pattern ? 3 : Neo.chipBorder))
+                            .overlay(RoundedRectangle(cornerRadius: Neo.chipRadius, style: .continuous).strokeBorder(option == pattern ? Neo.ink : Neo.line, lineWidth: option == pattern ? 2 : 1))
                             Text(option.label)
-                                .font(.caption.weight(.bold))
+                                .font(.caption.weight(.semibold))
                                 .foregroundStyle(Neo.ink)
                         }
                     }
@@ -330,7 +332,7 @@ struct DayCanvasPage: View {
                 .overlay(alignment: .bottomTrailing) {
                     if active {
                         Image(systemName: "checkmark")
-                            .font(.caption2.weight(.black))
+                            .font(.caption2.weight(.semibold))
                             .foregroundStyle(Neo.ink)
                             .frame(width: 20, height: 20)
                             .background(NeoSurface(fill: Neo.green, radius: 10))
@@ -473,7 +475,7 @@ struct CanvasPhotoSheet: View {
         VStack(spacing: 16) {
             HStack {
                 Text("Add photo")
-                    .font(.title2.weight(.black))
+                    .font(.title2.weight(.semibold))
                     .foregroundStyle(Neo.ink)
                 Spacer()
                 Button("Cancel") {
@@ -488,7 +490,7 @@ struct CanvasPhotoSheet: View {
             Toggle(isOn: $extract) {
                 HStack(spacing: 8) {
                     Text("Extract main subject")
-                        .font(.body.weight(.bold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(Neo.ink)
                     if extracting {
                         ProgressView()
@@ -499,7 +501,7 @@ struct CanvasPhotoSheet: View {
             .tint(Neo.green)
             if let error {
                 Text(error)
-                    .font(.footnote.weight(.bold))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(Neo.red)
             }
             Button {

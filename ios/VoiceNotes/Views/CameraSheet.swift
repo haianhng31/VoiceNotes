@@ -53,7 +53,7 @@ struct CameraSheet: View {
             preview
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: Neo.radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Neo.radius, style: .continuous).strokeBorder(Neo.ink, lineWidth: 3))
+                .overlay(RoundedRectangle(cornerRadius: Neo.radius, style: .continuous).strokeBorder(Neo.line, lineWidth: 1))
             if !shots.isEmpty {
                 thumbnails
             }
@@ -75,7 +75,7 @@ struct CameraSheet: View {
             .accessibilityLabel("Close")
             if !shots.isEmpty {
                 Text("^[\(shots.count) photo](inflect: true)")
-                    .font(.headline.weight(.black))
+                    .font(.headline.weight(.semibold))
                     .foregroundStyle(Neo.ink)
                     .lineLimit(1)
                     .contentTransition(.numericText())
@@ -101,7 +101,7 @@ struct CameraSheet: View {
             } else if unavailable {
                 VStack(spacing: 12) {
                     Text(CameraSession.isAuthorized ? "No camera available" : "Camera access is off")
-                        .font(.headline.weight(.heavy))
+                        .font(.headline.weight(.semibold))
                         .foregroundStyle(Neo.paper)
                     if !CameraSession.isAuthorized {
                         Button("Open Settings") {
@@ -163,7 +163,7 @@ struct CameraSheet: View {
                 capture()
             } label: {
                 Image(systemName: "circle.inset.filled")
-                    .font(.largeTitle.weight(.bold))
+                    .font(.largeTitle.weight(.semibold))
             }
             .buttonStyle(NeoIconButtonStyle(fill: Neo.red, size: 64))
             .disabled(!ready || capturing)

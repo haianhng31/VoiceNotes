@@ -30,7 +30,7 @@ final class Dictation: NSObject, ObservableObject {
 
     func start() async {
         guard !isBusy else { return }
-        guard !Keychain.get(Keychain.sonioxAccount).isEmpty else {
+        guard BebeHost.shared.transcribe != nil || !Keychain.get(Keychain.sonioxAccount).isEmpty else {
             state = .failed(SonioxError.missingAPIKey.localizedDescription)
             return
         }
@@ -78,8 +78,14 @@ final class Dictation: NSObject, ObservableObject {
         state = .transcribing
         defer { try? FileManager.default.removeItem(at: file) }
         do {
-            let client = SonioxClient(apiKey: Keychain.get(Keychain.sonioxAccount))
-            let text = try await client.transcribe(wav: file, languageHints: Self.languageHints)
+            let text: String
+            if let transcribe = BebeHost.shared.transcribe {
+                // On the phone the app transcribes, with the same key, languages and vocabulary as voice notes.
+                text = try await transcribe(file)
+            } else {
+                let client = SonioxClient(apiKey: Keychain.get(Keychain.sonioxAccount))
+                text = try await client.transcribe(wav: file, languageHints: Self.languageHints)
+            }
             state = .idle
             return text
         } catch {

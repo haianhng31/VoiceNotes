@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		6DC556F12A1455CBC5DC00BC /* VoiceNotesShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 92962C8BF677A76DFECF5166 /* VoiceNotesShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6DC556F12A1455CBC5DC00BC /* BebeShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 92962C8BF677A76DFECF5166 /* BebeShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A535BC8503C037A1DDEB2066 /* EasyBLE in Frameworks */ = {isa = PBXBuildFile; productRef = E406BDE345134F246D0016EB /* EasyBLE */; };
 		BEBE00000000000000000001 /* BebeKit in Frameworks */ = {isa = PBXBuildFile; productRef = BEBE00000000000000000002 /* BebeKit */; };
 		BEBE00000000000000000011 /* BebeKit in Frameworks */ = {isa = PBXBuildFile; productRef = BEBE00000000000000000012 /* BebeKit */; };
@@ -19,7 +19,7 @@
 			containerPortal = C3A872EF6933B6E9BB7F614F /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 5A78810CF86F817ABBBEBC6F;
-			remoteInfo = VoiceNotesShare;
+			remoteInfo = BebeShare;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -30,7 +30,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				6DC556F12A1455CBC5DC00BC /* VoiceNotesShare.appex in Embed Foundation Extensions */,
+				6DC556F12A1455CBC5DC00BC /* BebeShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -38,8 +38,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		07E893385CD0674B446CD913 /* VoiceNotes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VoiceNotes.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		92962C8BF677A76DFECF5166 /* VoiceNotesShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VoiceNotesShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		07E893385CD0674B446CD913 /* Bebe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bebe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		92962C8BF677A76DFECF5166 /* BebeShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BebeShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEBE00000000000000000013 /* Bebe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Bebe.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -50,13 +50,6 @@
 				Info.plist,
 			);
 			target = 6234070C6E4926258461B945 /* VoiceNotes */;
-		};
-		BEBE00000000000000000014 /* Exceptions for "BebeMac" folder in "BebeMac" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				BebeMac.entitlements,
-			);
-			target = BEBE00000000000000000010 /* BebeMac */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -81,9 +74,6 @@
 		};
 		BEBE00000000000000000015 /* BebeMac */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				BEBE00000000000000000014 /* Exceptions for "BebeMac" folder in "BebeMac" target */,
-			);
 			path = BebeMac;
 			sourceTree = "<group>";
 		};
@@ -113,8 +103,8 @@
 		382D0E5896844F2A4D8E8280 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				07E893385CD0674B446CD913 /* VoiceNotes.app */,
-				92962C8BF677A76DFECF5166 /* VoiceNotesShare.appex */,
+				07E893385CD0674B446CD913 /* Bebe.app */,
+				92962C8BF677A76DFECF5166 /* BebeShare.appex */,
 				BEBE00000000000000000013 /* Bebe.app */,
 			);
 			name = Products;
@@ -142,7 +132,7 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		5A78810CF86F817ABBBEBC6F /* VoiceNotesShare */ = {
+		5A78810CF86F817ABBBEBC6F /* BebeShare */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = E1228D241601EB953E85D343 /* Build configuration list for PBXNativeTarget "VoiceNotesShare" */;
 			buildPhases = (
@@ -156,14 +146,14 @@
 				3CF95A14633AA73BA2E487CC /* VoiceNotesShare */,
 				5CFCC60BAF817D115984E2D7 /* Shared */,
 			);
-			name = VoiceNotesShare;
+			name = BebeShare;
 			packageProductDependencies = (
 			);
-			productName = VoiceNotesShare;
-			productReference = 92962C8BF677A76DFECF5166 /* VoiceNotesShare.appex */;
+			productName = BebeShare;
+			productReference = 92962C8BF677A76DFECF5166 /* BebeShare.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
-		6234070C6E4926258461B945 /* VoiceNotes */ = {
+		6234070C6E4926258461B945 /* Bebe */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = FEF97856CDF699F28DEC1282 /* Build configuration list for PBXNativeTarget "VoiceNotes" */;
 			buildPhases = (
@@ -181,13 +171,13 @@
 				214C196CCA854AEA1CF8AB5B /* VoiceNotes */,
 				5CFCC60BAF817D115984E2D7 /* Shared */,
 			);
-			name = VoiceNotes;
+			name = Bebe;
 			packageProductDependencies = (
 				E406BDE345134F246D0016EB /* EasyBLE */,
 				BEBE00000000000000000002 /* BebeKit */,
 			);
-			productName = VoiceNotes;
-			productReference = 07E893385CD0674B446CD913 /* VoiceNotes.app */;
+			productName = Bebe;
+			productReference = 07E893385CD0674B446CD913 /* Bebe.app */;
 			productType = "com.apple.product-type.application";
 		};
 		BEBE00000000000000000010 /* BebeMac */ = {
@@ -232,7 +222,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 0CAE26DE757890C97FB02FD4 /* Build configuration list for PBXProject "VoiceNotes" */;
+			buildConfigurationList = 0CAE26DE757890C97FB02FD4 /* Build configuration list for PBXProject "Bebe" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -383,6 +373,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.haianhng31.VoiceNotes;
+				PRODUCT_MODULE_NAME = VoiceNotes;
+				PRODUCT_NAME = Bebe;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -456,56 +448,19 @@
 				DEVELOPMENT_TEAM = AUT3ZKH2J6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = VoiceNotesShare/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "voice notes";
+				INFOPLIST_KEY_CFBundleDisplayName = bebe;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.haianhng31.VoiceNotes.Share;
+				PRODUCT_MODULE_NAME = VoiceNotesShare;
+				PRODUCT_NAME = BebeShare;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
-		};
-		CC179C1F2A359518028F6C14 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = VoiceNotesShare/VoiceNotesShare.entitlements;
-				DEVELOPMENT_TEAM = AUT3ZKH2J6;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = VoiceNotesShare/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "voice notes";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.haianhng31.VoiceNotes.Share;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Release;
-		};
-		E62DE850B7C499D47E3C8D3B /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = VoiceNotes/VoiceNotes.entitlements;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = AUT3ZKH2J6;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = VoiceNotes/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.haianhng31.VoiceNotes;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Release;
 		};
 		BEBE00000000000000000019 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -561,14 +516,66 @@
 			};
 			name = Release;
 		};
+		CC179C1F2A359518028F6C14 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = VoiceNotesShare/VoiceNotesShare.entitlements;
+				DEVELOPMENT_TEAM = AUT3ZKH2J6;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = VoiceNotesShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = bebe;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.haianhng31.VoiceNotes.Share;
+				PRODUCT_MODULE_NAME = VoiceNotesShare;
+				PRODUCT_NAME = BebeShare;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E62DE850B7C499D47E3C8D3B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = VoiceNotes/VoiceNotes.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = AUT3ZKH2J6;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = VoiceNotes/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.haianhng31.VoiceNotes;
+				PRODUCT_MODULE_NAME = VoiceNotes;
+				PRODUCT_NAME = Bebe;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		0CAE26DE757890C97FB02FD4 /* Build configuration list for PBXProject "VoiceNotes" */ = {
+		0CAE26DE757890C97FB02FD4 /* Build configuration list for PBXProject "Bebe" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				0D76EC01BDBD72C2FD1B2DCB /* Debug */,
 				58FD53925B7C390B02C203CE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BEBE00000000000000000017 /* Build configuration list for PBXNativeTarget "BebeMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BEBE00000000000000000019 /* Debug */,
+				BEBE0000000000000000001A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -587,15 +594,6 @@
 			buildConfigurations = (
 				539BE25B52C05E4C95F10F7F /* Debug */,
 				E62DE850B7C499D47E3C8D3B /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		BEBE00000000000000000017 /* Build configuration list for PBXNativeTarget "BebeMac" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				BEBE00000000000000000019 /* Debug */,
-				BEBE0000000000000000001A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

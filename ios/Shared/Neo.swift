@@ -1,40 +1,45 @@
 import SwiftUI
 
+/// The look shared by the recorder's screens and the share sheet: white cards on a light grey
+/// window, near-black text and soft grey controls, matching the journal.
 enum Neo {
-    static let ink = Color(red: 0.18, green: 0.13, blue: 0.11)
-    static let paper = Color(red: 0.97, green: 0.95, blue: 0.90)
+    static let ink = Color(red: 0.067, green: 0.067, blue: 0.067)
+    static let paper = Color(red: 0.945, green: 0.945, blue: 0.949)
     static let card = Color.white
-    static let red = Color(red: 1.0, green: 0.42, blue: 0.42)
-    static let redSoft = Color(red: 1.0, green: 0.84, blue: 0.84)
-    static let green = Color(red: 0.55, green: 0.90, blue: 0.55)
-    static let greenSoft = Color(red: 0.84, green: 0.96, blue: 0.84)
-    static let yellow = Color(red: 1.0, green: 0.87, blue: 0.40)
-    static let muted = Color(red: 0.45, green: 0.40, blue: 0.37)
-    static let radius: CGFloat = 20
-    static let buttonRadius: CGFloat = 16
+    /// Solid grey for buttons and chips.
+    static let chip = Color(red: 0.925, green: 0.925, blue: 0.933)
+    static let line = Color.black.opacity(0.1)
+    static let red = Color(red: 1.0, green: 0.85, blue: 0.83)
+    static let redSoft = Color.white
+    static let green = Color(red: 0.83, green: 0.94, blue: 0.86)
+    static let greenSoft = chip
+    static let yellow = Color(red: 1.0, green: 0.94, blue: 0.78)
+    static let muted = Color(red: 0.43, green: 0.43, blue: 0.45)
+    static let radius: CGFloat = 14
+    static let buttonRadius: CGFloat = 10
     static let chipRadius: CGFloat = 8
-    static let border: CGFloat = 1.75
-    static let chipBorder: CGFloat = 1.25
-    static let shadow: CGFloat = 2
-    static let buttonShadow: CGFloat = 2.5
+    static let border: CGFloat = 1
+    static let chipBorder: CGFloat = 1
+    static let shadow: CGFloat = 0
+    static let buttonShadow: CGFloat = 0
 }
 
 struct NeoSurface: View {
     var fill: Color = Neo.card
     var radius: CGFloat = Neo.radius
-    var border: CGFloat = Neo.border
-    var shadow: CGFloat = 0
+    /// Cards float on a soft shadow; controls get a hairline when they are white.
+    var floating = false
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
     }
 
     var body: some View {
-        shape
-            .fill(fill)
-            .overlay(shape.fill(LinearGradient(colors: [.white.opacity(0.45), .clear], startPoint: .top, endPoint: .center)))
-            .overlay(shape.strokeBorder(Neo.ink, lineWidth: border))
-            .background(shape.fill(Neo.ink).offset(x: shadow, y: shadow))
+        if floating {
+            shape.fill(fill).shadow(color: .black.opacity(0.07), radius: 1, y: 1)
+        } else {
+            shape.fill(fill).overlay(shape.strokeBorder(fill == Neo.card ? Neo.line : .clear, lineWidth: 1))
+        }
     }
 }
 
@@ -42,27 +47,25 @@ struct NeoPressStyle: ViewModifier {
     let isPressed: Bool
     let fill: Color
     let radius: CGFloat
-    let shadow: CGFloat
 
     func body(content: Content) -> some View {
         content
             .foregroundStyle(Neo.ink)
-            .background(NeoSurface(fill: fill, radius: radius, shadow: isPressed ? 0 : shadow))
-            .offset(x: isPressed ? shadow : 0, y: isPressed ? shadow : 0)
-            .animation(.easeOut(duration: 0.08), value: isPressed)
+            .background(NeoSurface(fill: fill, radius: radius))
+            .opacity(isPressed ? 0.6 : 1)
     }
 }
 
 struct NeoButtonStyle: ButtonStyle {
-    var fill: Color = Neo.card
-    var shadow: CGFloat = Neo.buttonShadow
+    var fill: Color = Neo.chip
+    var shadow: CGFloat = 0
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.bold))
+            .font(.system(size: 14, weight: .semibold))
             .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .modifier(NeoPressStyle(isPressed: configuration.isPressed, fill: fill, radius: Neo.buttonRadius, shadow: shadow))
+            .frame(minHeight: 40)
+            .modifier(NeoPressStyle(isPressed: configuration.isPressed, fill: fill, radius: Neo.buttonRadius))
     }
 }
 
@@ -72,28 +75,29 @@ struct NeoIconButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.title3.weight(.bold))
+            .font(.system(size: 15, weight: .semibold))
             .frame(width: size, height: size)
-            .modifier(NeoPressStyle(isPressed: configuration.isPressed, fill: fill, radius: Neo.buttonRadius * size / 48, shadow: Neo.buttonShadow))
+            .modifier(NeoPressStyle(isPressed: configuration.isPressed, fill: fill, radius: Neo.buttonRadius))
     }
 }
 
 extension View {
-    func neoCard(_ fill: Color = Neo.card, shadow: CGFloat = Neo.shadow, radius: CGFloat = Neo.radius) -> some View {
-        background(NeoSurface(fill: fill, radius: radius, shadow: shadow))
+    func neoCard(_ fill: Color = Neo.card, shadow: CGFloat = 0, radius: CGFloat = Neo.radius) -> some View {
+        background(NeoSurface(fill: fill, radius: radius, floating: true))
     }
 
     func neoChip(_ fill: Color = Neo.card, border: CGFloat = Neo.chipBorder) -> some View {
-        background(NeoSurface(fill: fill, radius: Neo.chipRadius, border: border))
+        background(NeoSurface(fill: fill, radius: Neo.chipRadius))
     }
 
     func neoField() -> some View {
         self
+            .font(.system(size: 15))
             .foregroundStyle(Neo.ink)
             .tint(Neo.ink)
             .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(NeoSurface(radius: Neo.buttonRadius))
+            .frame(minHeight: 44)
+            .background(Neo.paper, in: RoundedRectangle(cornerRadius: Neo.buttonRadius, style: .continuous))
             .environment(\.colorScheme, .light)
     }
 }
@@ -103,11 +107,8 @@ struct NeoSectionHeader: View {
 
     var body: some View {
         Text(title)
-            .font(.footnote.weight(.black))
-            .foregroundStyle(Neo.ink)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .neoChip(Neo.yellow)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(Neo.muted)
     }
 }
 
@@ -151,14 +152,14 @@ struct FlowLayout: Layout {
 
 struct NeoTag: View {
     let text: String
-    var fill: Color = Neo.greenSoft
+    var fill: Color = Neo.chip
 
     var body: some View {
         Text(text)
-            .font(.caption.weight(.bold))
+            .font(.caption.weight(.semibold))
             .foregroundStyle(Neo.ink)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
             .neoChip(fill)
     }
 }

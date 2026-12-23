@@ -7,7 +7,7 @@ nonisolated final class CameraSession: NSObject, AVCapturePhotoCaptureDelegate, 
 
     let session = AVCaptureSession()
     private let output = AVCapturePhotoOutput()
-    private let queue = DispatchQueue(label: "com.ntna.VoiceNotes.camera")
+    private let queue = DispatchQueue(label: "com.haianhng31.bebe.camera")
     private let captures = Mutex<[Int64: CheckedContinuation<UIImage?, Never>]>([:])
     private var input: AVCaptureDeviceInput?
     private var position: AVCaptureDevice.Position = .back

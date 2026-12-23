@@ -73,14 +73,28 @@ public final class BebeHost: ObservableObject {
     public var newVoiceNote: (() -> String?)?
     /// The scrapbook page of a day.
     public var dayPage: ((String) -> AnyView)?
-    /// Recorder, wallpaper and transcription settings.
+    /// The app's own sections for the Settings screen: recorder, wallpaper and transcription.
     public var recorderSettings: (() -> AnyView)?
+    /// Turns a recording into text with the app's transcription settings; nil means the journal uses its own.
+    public var transcribe: ((URL) async throws -> String)?
 
     private init() {}
 
     /// Replaces the journal's copy of this device's voice notes with the app's current list.
     public func mirror(_ notes: [VoiceNote]) {
         JournalStore.shared.mirrorVoice(notes)
+    }
+
+    /// The mood logged for a day, 1 (great) to 5 (rough), or 0 when the day has no entry.
+    public func mood(on date: String) -> Int {
+        JournalStore.shared.entry(on: date)?.mood.rawValue ?? 0
+    }
+
+    /// Brings a mood from the app's older day-mood record into the journal, unless the day already has an entry.
+    public func importMood(date: String, mood: Int) {
+        let store = JournalStore.shared
+        guard store.entry(on: date) == nil, let mood = Mood(rawValue: mood) else { return }
+        store.save(date: date, mood: mood, note: "", activityIDs: [], highlighted: false)
     }
 }
 

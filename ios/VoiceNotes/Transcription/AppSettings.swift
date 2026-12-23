@@ -61,6 +61,7 @@ final class AppSettings {
 }
 
 enum Keychain {
+    /// Kept from before the rename so a saved API key is still found.
     private static let service = "com.ntna.VoiceNotes"
 
     static func get(account: String) -> String? {

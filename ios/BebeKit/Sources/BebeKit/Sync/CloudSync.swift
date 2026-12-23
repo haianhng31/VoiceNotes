@@ -213,11 +213,13 @@ final class CloudSync: ObservableObject, CKSyncEngineDelegate {
                 scheduleSend()
             }
         case .fetchedRecordZoneChanges(let fetched):
+            print("iCloud: received \(fetched.modifications.map(\.record.recordID.recordName)), removed \(fetched.deletions.map(\.recordID.recordName))")
             received(
                 modified: fetched.modifications.map(\.record),
                 deleted: fetched.deletions.map { ($0.recordID, $0.recordType) }
             )
         case .sentRecordZoneChanges(let sent):
+            print("iCloud: sent \(sent.savedRecords.map(\.recordID.recordName)), failed \(sent.failedRecordSaves.map(\.record.recordID.recordName))")
             self.sent(sent)
         case .didFetchChanges, .didSendChanges:
             if status.isHealthy { status = .synced(Date()) }
