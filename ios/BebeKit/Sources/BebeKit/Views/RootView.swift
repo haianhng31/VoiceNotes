@@ -173,7 +173,7 @@ struct RootView: View {
                 HStack(spacing: 2) {
                     ForEach(HomeTab.allCases) { option in
                         Button(option.rawValue) { tab = option }
-                            .buttonStyle(TabChipStyle(isOn: tab == option, inset: 9))
+                            .buttonStyle(TabChipStyle(isOn: tab == option, inset: 9, selects: true))
                             .accessibilityAddTraits(tab == option ? .isSelected : [])
                     }
                 }
@@ -224,9 +224,9 @@ struct RootView: View {
                 } label: {
                     Image(systemName: "mic")
                         .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Palette.recordInk)
                         .frame(width: 52, height: 52)
-                        .background(Palette.ink, in: RoundedRectangle(cornerRadius: Metrics.barCorner, style: .continuous))
+                        .background(Palette.record, in: RoundedRectangle(cornerRadius: Metrics.barCorner, style: .continuous))
                         .shadow(color: .black.opacity(0.18), radius: 12, y: 5)
                 }
                 .buttonStyle(.plain)

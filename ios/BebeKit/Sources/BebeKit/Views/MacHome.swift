@@ -70,7 +70,7 @@ struct MacHome: View {
                 HStack(spacing: 2) {
                     ForEach(HomeTab.allCases) { option in
                         Button(option.rawValue) { tab = option }
-                            .buttonStyle(MacTabStyle(isOn: tab == option))
+                            .buttonStyle(MacTabStyle(isOn: tab == option, selects: true))
                             .accessibilityAddTraits(tab == option ? .isSelected : [])
                     }
                 }
@@ -271,7 +271,7 @@ private struct TodayCard: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(mood == option ? Palette.chip : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(mood == option ? Palette.moodOn : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -372,16 +372,17 @@ private struct TodayCard: View {
 struct MacTabStyle: ButtonStyle {
     var isOn: Bool
     var size: CGFloat = 14
+    var selects = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: size, weight: .semibold))
-            .foregroundStyle(isOn ? Palette.ink : Palette.gray)
+            .foregroundStyle(isOn ? (selects ? Color.white : Palette.ink) : Palette.gray)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, size > 13 ? 14 : 12)
             .frame(height: 36)
-            .background(isOn ? Palette.chip : .clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(isOn ? (selects ? Palette.accent : Palette.chip) : .clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .opacity(configuration.isPressed ? 0.6 : 1)
             .contentShape(Rectangle())
     }
@@ -402,10 +403,10 @@ struct MacPrimaryStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.primaryInk)
             .padding(.horizontal, 16)
             .frame(height: 40)
-            .background(Palette.ink, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Palette.primary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(Rectangle())
     }

@@ -28,11 +28,35 @@ struct EntryView: View {
     @State private var editingActivities = false
     @State private var openVoice: VoiceTarget?
     @State private var showingPage = false
+    @State private var original = Draft()
+    @State private var confirmingDiscard = false
+
+    /// Everything the sheet can change, so it can tell whether closing would lose something.
+    private struct Draft: Equatable {
+        var mood: Mood?
+        var note = ""
+        var selected: Set<Int64> = []
+        var highlighted = false
+        var photos: [String] = []
+        var done: Set<Int64> = []
+    }
+
+    private var draft: Draft {
+        Draft(mood: mood, note: note, selected: selected, highlighted: highlighted, photos: photos, done: done)
+    }
+
+    private var hasChanges: Bool { draft != original }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button("Cancel") { dismiss() }
+                Button("Cancel") {
+                    if hasChanges {
+                        confirmingDiscard = true
+                    } else {
+                        dismiss()
+                    }
+                }
                     .buttonStyle(TabChipStyle(isOn: false))
                 Spacer()
                 Button("Save") { save() }
@@ -83,6 +107,12 @@ struct EntryView: View {
         }
         .background(Palette.window.ignoresSafeArea())
         .presentationDetents([.large])
+        // A stray swipe down must not throw away what was just written or added.
+        .interactiveDismissDisabled(hasChanges)
+        .confirmationDialog("Discard your changes?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
+            Button("Discard changes", role: .destructive) { dismiss() }
+            Button("Keep editing", role: .cancel) {}
+        }
         .onAppear(perform: load)
         .onDisappear(perform: discardUnsaved)
         .onChange(of: picked) { importPicked() }
@@ -164,7 +194,7 @@ struct EntryView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .background(
-                            mood == option ? Palette.chip : .clear,
+                            mood == option ? Palette.moodOn : .clear,
                             in: RoundedRectangle(cornerRadius: Metrics.controlCorner, style: .continuous)
                         )
                         .contentShape(Rectangle())
@@ -369,6 +399,7 @@ struct EntryView: View {
         note = entry.note
         highlighted = entry.highlighted
         selected = Set(entry.activities.map(\.id))
+        original = draft
     }
 
     private func save() {
@@ -396,7 +427,7 @@ struct ActivityChip: View {
             .foregroundStyle(isOn ? Color.white : Palette.body)
             .padding(.horizontal, 12)
             .frame(height: Metrics.control)
-            .background(isOn ? Palette.ink : Palette.chip, in: RoundedRectangle(cornerRadius: Metrics.controlCorner, style: .continuous))
+            .background(isOn ? Palette.accent : Palette.chip, in: RoundedRectangle(cornerRadius: Metrics.controlCorner, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])

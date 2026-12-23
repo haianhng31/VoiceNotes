@@ -4,17 +4,17 @@ import SwiftUI
 /// window, near-black text and soft grey controls, matching the journal.
 enum Neo {
     static let ink = Color(red: 0.067, green: 0.067, blue: 0.067)
-    static let paper = Color(red: 0.945, green: 0.945, blue: 0.949)
+    static let paper = Color(red: 0.867, green: 0.890, blue: 0.914)
     static let card = Color.white
     /// Solid grey for buttons and chips.
-    static let chip = Color(red: 0.925, green: 0.925, blue: 0.933)
+    static let chip = Color(red: 0.796, green: 0.827, blue: 0.859)
     static let line = Color.black.opacity(0.1)
     static let red = Color(red: 1.0, green: 0.85, blue: 0.83)
     static let redSoft = Color.white
     static let green = Color(red: 0.83, green: 0.94, blue: 0.86)
     static let greenSoft = chip
     static let yellow = Color(red: 1.0, green: 0.94, blue: 0.78)
-    static let muted = Color(red: 0.43, green: 0.43, blue: 0.45)
+    static let muted = Color(red: 0.333, green: 0.376, blue: 0.420)
     static let radius: CGFloat = 14
     static let buttonRadius: CGFloat = 10
     static let chipRadius: CGFloat = 8

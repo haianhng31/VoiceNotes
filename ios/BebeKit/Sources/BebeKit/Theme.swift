@@ -12,17 +12,34 @@ extension Color {
     }
 }
 
-/// Neutral chrome borrowed from River: grey window, white cards, one ink, one grey.
+/// River's layout on a cool grey case with white cards. The button colours come from the mood
+/// faces: violet selects and ticks, peach is the main button, pale blue plays, and the microphone
+/// is the mustard yellow of a keyboard's spacebar.
 enum Palette {
-    static let window = Color(hex: 0xF1F1F2)
+    static let window = Color(hex: 0xDDE3E9)
     static let card = Color.white
     static let ink = Color(hex: 0x111111)
-    static let gray = Color(hex: 0x6E6E73)
+    static let gray = Color(hex: 0x55606B)
     static let body = Color(hex: 0x2C2C2E)
-    static let chip = Color.black.opacity(0.055)
+    static let chip = Color(hex: 0x6F8296, opacity: 0.2)
     static let line = Color.black.opacity(0.07)
     static let edge = Color.black.opacity(0.1)
-    static let future = Color(hex: 0xF1F1F2)
+    static let future = Color(hex: 0xEEF1F4)
+    /// The selected tab and a chosen activity.
+    static let accent = Color(hex: 0x7667C6)
+    /// Ticked habits.
+    static let confirm = Color(hex: 0x7667C6)
+    /// Save, Open, Log today and Done, with the dark ink that sits on them.
+    static let primary = Color(hex: 0xFFB88A)
+    static let primaryInk = Color(hex: 0x3A2416)
+    /// Play buttons, with the dark ink that sits on them.
+    static let play = Color(hex: 0xA9C8F0)
+    static let playInk = Color(hex: 0x142A47)
+    /// The microphone, with the dark ink that sits on it.
+    static let record = Color(hex: 0xF8C766)
+    static let recordInk = Color(hex: 0x2A2118)
+    /// Behind the mood that is picked.
+    static let moodOn = Color(hex: 0xFFF1D6)
     static let blush = Color(hex: 0xFF8FA0, opacity: 0.55)
     static let star = Color(hex: 0xF5B301)
 }
@@ -58,33 +75,38 @@ extension View {
 }
 
 /// Segmented tab / filter chip: grey chip when on, plain grey text when off.
+/// With `selects`, being on means "this one is chosen" and it turns blue.
 struct TabChipStyle: ButtonStyle {
     var isOn: Bool
     var inset: CGFloat = 14
+    var selects = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(isOn ? Palette.ink : Palette.gray)
+            .foregroundStyle(isOn ? (selects ? Color.white : Palette.ink) : Palette.gray)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, inset)
             .frame(height: Metrics.control)
-            .background(isOn ? Palette.chip : .clear, in: RoundedRectangle(cornerRadius: Metrics.controlCorner, style: .continuous))
+            .background(
+                isOn ? (selects ? Palette.accent : Palette.chip) : .clear,
+                in: RoundedRectangle(cornerRadius: Metrics.controlCorner, style: .continuous)
+            )
             .opacity(configuration.isPressed ? 0.6 : 1)
             .contentShape(Rectangle())
     }
 }
 
-/// Black primary action.
+/// Peach primary action.
 struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(Palette.primaryInk)
             .padding(.horizontal, 16)
             .frame(height: Metrics.control)
-            .background(Palette.ink, in: RoundedRectangle(cornerRadius: Metrics.controlCorner, style: .continuous))
+            .background(Palette.primary, in: RoundedRectangle(cornerRadius: Metrics.controlCorner, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

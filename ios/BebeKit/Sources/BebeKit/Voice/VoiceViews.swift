@@ -80,9 +80,9 @@ struct VoiceRow: View {
             } label: {
                 Image(systemName: player.playing == note.id ? "stop.fill" : "play.fill")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(canPlay ? Palette.playInk : Color.white)
                     .frame(width: 36, height: 36)
-                    .background(canPlay ? Palette.ink : Palette.gray.opacity(0.45), in: Circle())
+                    .background(canPlay ? Palette.play : Palette.gray.opacity(0.45), in: Circle())
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)

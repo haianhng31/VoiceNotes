@@ -48,7 +48,7 @@ struct HabitBox: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-            .fill(isOn ? Palette.ink : Palette.card)
+            .fill(isOn ? Palette.confirm : Palette.card)
             .overlay {
                 if isOn {
                     Image(systemName: "checkmark").font(.system(size: size * 0.5, weight: .bold)).foregroundStyle(.white)
@@ -123,7 +123,7 @@ struct HabitWeekGrid: View {
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         ZStack {
             if done {
-                shape.fill(Palette.ink)
+                shape.fill(Palette.confirm)
                 Image(systemName: "checkmark").font(.system(size: cell * 0.45, weight: .bold)).foregroundStyle(.white)
             } else {
                 shape.fill(key > today ? Color(hex: 0xF7F7F8) : Palette.chip)

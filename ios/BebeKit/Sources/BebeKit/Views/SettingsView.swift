@@ -40,7 +40,7 @@ struct SettingsView: View {
                     SettingsSection(title: "Daily reminder") {
                         Toggle("Remind me to log my day", isOn: $reminderOn)
                             .font(.system(size: 15))
-                            .tint(Palette.ink)
+                            .tint(Palette.confirm)
                         if reminderOn {
                             DatePicker("Time", selection: reminderTime, displayedComponents: .hourAndMinute)
                                 .font(.system(size: 15))

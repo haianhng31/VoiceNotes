@@ -224,7 +224,7 @@ struct ModelStatusView: View {
     private func status<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
             .font(.system(size: 13))
-            .tint(Palette.ink)
+            .tint(Palette.accent)
             .frame(maxWidth: .infinity, alignment: .leading)
             .card(padding: 12)
     }

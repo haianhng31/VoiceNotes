@@ -46,7 +46,7 @@ struct ActivitiesEditor: View {
                                         .frame(maxWidth: .infinity)
                                         .frame(height: 36)
                                         .background(
-                                            icon == symbol ? Palette.ink : Palette.chip,
+                                            icon == symbol ? Palette.accent : Palette.chip,
                                             in: RoundedRectangle(cornerRadius: 8, style: .continuous)
                                         )
                                 }
