@@ -51,28 +51,24 @@ struct MonthView: View {
 
     @ViewBuilder
     private func todayCard(entry: DayEntry?, today: String, voices: Int) -> some View {
-        let habits = entry?.habits.count ?? 0
-        let parts: [String?] = [
-            voices == 0 ? nil : (voices == 1 ? "1 voice note" : "\(voices) voice notes"),
-            habits == 0 ? nil : (habits == 1 ? "1 habit" : "\(habits) habits"),
-        ]
-        let counts = parts.compactMap { $0 }.joined(separator: " · ")
-        HStack(spacing: 12) {
-            if let entry {
-                MoodFace(mood: entry.mood, size: 40)
+        if let entry {
+            // Once today is logged, show what was written: the note and its photos, as on the Days tab.
+            DayCard(entry: entry, title: "Today") { onPick(today) }
+        } else {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("How was today?")
+                        .font(.system(size: 15, weight: .semibold))
+                    Text("\(DayKey.long(today)) is not logged yet")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Palette.gray)
+                }
+                Spacer(minLength: 8)
+                Button("Log today") { onPick(today) }
+                    .buttonStyle(PrimaryButtonStyle())
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry == nil ? "How was today?" : "Today was \(entry!.mood.label.lowercased())")
-                    .font(.system(size: 15, weight: .semibold))
-                Text(entry == nil ? "\(DayKey.long(today)) is not logged yet" : (counts.isEmpty ? DayKey.long(today) : counts))
-                    .font(.system(size: 13))
-                    .foregroundStyle(Palette.gray)
-            }
-            Spacer(minLength: 8)
-            Button(entry == nil ? "Log today" : "Open") { onPick(today) }
-                .buttonStyle(PrimaryButtonStyle())
+            .card(padding: 12)
         }
-        .card(padding: 12)
     }
 }
 

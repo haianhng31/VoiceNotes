@@ -111,7 +111,20 @@ struct RootView: View {
                 }
                 .padding(.horizontal, Metrics.side)
                 .padding(.bottom, 24)
+                .frame(maxWidth: .infinity, minHeight: 420, alignment: .top)
+                .contentShape(Rectangle())
             }
+            // On Month and Days, a sideways swipe turns the page: left for the next month, right for the one before.
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 24).onEnded { drag in
+                    guard tab == .month || tab == .days else { return }
+                    let across = drag.translation.width, down = drag.translation.height
+                    guard abs(across) > 60, abs(across) > abs(down) * 2 else { return }
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        month = DayKey.month(month, offsetBy: across < 0 ? 1 : -1)
+                    }
+                }
+            )
         }
         .padding(.top, 8)
         .safeAreaInset(edge: .bottom) { dock }
@@ -159,10 +172,10 @@ struct RootView: View {
             Button {
                 showingSettings = true
             } label: {
-                Image(systemName: "person")
+                Image(systemName: "gearshape")
             }
             .buttonStyle(IconChipStyle())
-            .accessibilityLabel("Settings and account")
+            .accessibilityLabel("Settings")
         }
         .padding(.horizontal, Metrics.side)
     }

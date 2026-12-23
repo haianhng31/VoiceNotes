@@ -109,7 +109,7 @@ struct MacHome: View {
                 }
                 .foregroundStyle(Palette.gray)
                 Button(action: onSettings) {
-                    Image(systemName: "person")
+                    Image(systemName: "gearshape")
                         .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(Palette.body)
                         .frame(width: 40, height: 40)
@@ -118,7 +118,7 @@ struct MacHome: View {
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(",", modifiers: .command)
-                .accessibilityLabel("Settings and account")
+                .accessibilityLabel("Settings")
             }
             .frame(maxWidth: .infinity)
         }
