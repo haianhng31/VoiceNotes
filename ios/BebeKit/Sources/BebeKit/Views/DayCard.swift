@@ -32,11 +32,21 @@ struct DayCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !entry.photos.isEmpty {
-                HStack(spacing: 4) {
-                    ForEach(entry.photos, id: \.self) { filename in
-                        PhotoThumb(filename: filename, corner: 8)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: entry.photos.count == 1 ? 110 : 64)
+                if entry.photos.count < 3 {
+                    HStack(spacing: 6) {
+                        ForEach(entry.photos, id: \.self) { filename in
+                            PhotoThumb(filename: filename, corner: 8)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 110)
+                        }
+                    }
+                } else {
+                    // Three across, so six photos make two even rows.
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+                        ForEach(entry.photos, id: \.self) { filename in
+                            PhotoThumb(filename: filename, corner: 8)
+                                .aspectRatio(1, contentMode: .fit)
+                        }
                     }
                 }
             }

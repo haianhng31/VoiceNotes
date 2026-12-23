@@ -284,10 +284,10 @@ struct EntryView: View {
                 Spacer()
                 Text("\(photos.count) of \(PhotoStore.maxPerDay)").font(.system(size: 13)).foregroundStyle(Palette.gray)
             }
-            HStack(spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                 ForEach(photos, id: \.self) { filename in
                     PhotoThumb(filename: filename)
-                        .frame(width: 96, height: 96)
+                        .aspectRatio(1, contentMode: .fit)
                         .onTapGesture { viewing = PhotoTarget(filename: filename) }
                         .overlay(alignment: .topTrailing) {
                             Button {
@@ -309,18 +309,21 @@ struct EntryView: View {
                     PhotosPicker(
                         selection: $picked, maxSelectionCount: PhotoStore.maxPerDay - photos.count, matching: .images
                     ) {
-                        VStack(spacing: 4) {
-                            Image(systemName: "plus").font(.system(size: 17, weight: .medium))
-                            Text("Add").font(.system(size: 12, weight: .semibold))
-                        }
-                        .foregroundStyle(Palette.body)
-                        .frame(width: 96, height: 96)
-                        .background(Palette.chip, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        // A square the size of a photo tile, whatever the grid's column width is.
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(Palette.chip)
+                            .aspectRatio(1, contentMode: .fit)
+                            .overlay {
+                                VStack(spacing: 4) {
+                                    Image(systemName: "plus").font(.system(size: 17, weight: .medium))
+                                    Text("Add").font(.system(size: 12, weight: .semibold))
+                                }
+                                .foregroundStyle(Palette.body)
+                            }
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Add photos")
                 }
-                Spacer(minLength: 0)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

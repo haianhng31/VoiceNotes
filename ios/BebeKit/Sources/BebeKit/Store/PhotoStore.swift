@@ -13,7 +13,7 @@ final class Picture {
 }
 
 enum PhotoStore {
-    static let maxPerDay = 3
+    static let maxPerDay = 6
     private static let longestSide: CGFloat = 2048
     private static let thumbnails = NSCache<NSString, Picture>()
 
