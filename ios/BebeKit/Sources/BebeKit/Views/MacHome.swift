@@ -8,9 +8,8 @@ struct MacHome: View {
     @EnvironmentObject private var sync: CloudSync
     @Binding var tab: HomeTab
     @Binding var month: Date
-    var tabs: [HomeTab] = HomeTab.allCases
-    var voice: AnyView? = nil
     let onOpen: (String) -> Void
+    var onVoice: (String) -> Void = { _ in }
     let onSearch: () -> Void
     let onSettings: () -> Void
 
@@ -34,7 +33,13 @@ struct MacHome: View {
                             HighlightsView(columns: 3, onPick: onOpen)
                         }
                     case .voice:
-                        if let voice { voice }
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text("Voice notes").font(.system(size: 26, weight: .semibold))
+                                .frame(height: 36)
+                            VoiceView(onOpen: onVoice)
+                        }
+                        .frame(maxWidth: 760, alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     case .habits:
                         VStack(alignment: .leading, spacing: 16) {
                             Text("Habits").font(.system(size: 26, weight: .semibold))
@@ -63,7 +68,7 @@ struct MacHome: View {
                     Text("bebe").font(.system(size: 17, weight: .semibold)).fixedSize()
                 }
                 HStack(spacing: 2) {
-                    ForEach(tabs) { option in
+                    ForEach(HomeTab.allCases) { option in
                         Button(option.rawValue) { tab = option }
                             .buttonStyle(MacTabStyle(isOn: tab == option))
                             .accessibilityAddTraits(tab == option ? .isSelected : [])
@@ -134,6 +139,7 @@ struct MacHome: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 TodayCard(onOpen: onOpen)
+                voiceCard
                 weekCard
                 recent
             }
@@ -163,6 +169,30 @@ struct MacHome: View {
             }
             .buttonStyle(MacIconStyle())
             .accessibilityLabel("Next month")
+        }
+    }
+
+    @ViewBuilder
+    private var voiceCard: some View {
+        let notes = store.voiceNotes(on: DayKey.today)
+        if !notes.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text("Voice notes today").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.gray)
+                    Spacer()
+                    Button("See all") { tab = .voice }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Palette.body)
+                }
+                VoiceCard(notes: notes, compact: true, onOpen: onVoice)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 4)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Metrics.cardCorner, style: .continuous))
+            .shadow(color: .black.opacity(0.07), radius: 1, y: 1)
         }
     }
 

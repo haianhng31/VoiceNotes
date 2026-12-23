@@ -15,22 +15,20 @@ enum HomeTab: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-/// The journal's whole interface. The app passes in its voice notes screen, which becomes the Voice tab.
+/// The journal's whole interface. The app around it plugs its recorder screens in through `BebeHost`.
 public struct BebeRootView: View {
-    private let voice: AnyView?
-
-    public init(voice: AnyView? = nil) {
-        self.voice = voice
-    }
+    public init() {}
 
     public var body: some View {
-        RootView(voice: voice)
+        RootView()
             .preferredColorScheme(.light)
     }
 }
 
 struct RootView: View {
-    let voice: AnyView?
+    @ObservedObject private var host = BebeHost.shared
+    @State private var openVoice: VoiceTarget?
+    @State private var showingRecorder = false
     @StateObject private var store: JournalStore
     @StateObject private var search: SearchModel
     @StateObject private var sync: CloudSync
@@ -41,9 +39,8 @@ struct RootView: View {
     @State private var showingSettings = false
     @State private var showingSearch = false
 
-    init(voice: AnyView? = nil) {
-        self.voice = voice
-        let store = JournalStore()
+    init() {
+        let store = JournalStore.shared
         _store = StateObject(wrappedValue: store)
         _search = StateObject(wrappedValue: SearchModel(store: store))
         _sync = StateObject(wrappedValue: CloudSync(store: store))
@@ -69,6 +66,20 @@ struct RootView: View {
                 .environmentObject(search)
                 .environmentObject(sync)
         }
+        .sheet(item: $openVoice) { target in
+            if let editor = host.voiceEditor?(target.id) {
+                editor
+            } else {
+                VoiceDetail(id: target.id)
+                    .environmentObject(store)
+                    .page()
+            }
+        }
+        .sheet(isPresented: $showingRecorder) {
+            if let settings = host.recorderSettings?() {
+                settings
+            }
+        }
         .environmentObject(store)
         .environmentObject(sync)
         .task { sync.start() }
@@ -87,39 +98,30 @@ struct RootView: View {
     private var layout: some View {
         #if os(macOS)
         MacHome(
-            tab: $tab, month: $month, tabs: tabOptions, voice: voice, onOpen: open,
+            tab: $tab, month: $month, onOpen: open, onVoice: { openVoice = VoiceTarget(id: $0) },
             onSearch: { showingSearch = true }, onSettings: { showingSettings = true }
         )
         #else
         VStack(spacing: 12) {
             header
             tabs
-            if tab == .voice, let voice {
-                voice
-            } else {
-                ScrollView {
-                    Group {
-                        switch tab {
-                        case .month: MonthView(month: month, onPick: open)
-                        case .days: DaysView(month: month, onPick: open)
-                        case .highlights: HighlightsView(onPick: open)
-                        case .habits: HabitsView()
-                        case .voice: EmptyView()
-                        }
+            ScrollView {
+                Group {
+                    switch tab {
+                    case .month: MonthView(month: month, onPick: open, onVoice: { openVoice = VoiceTarget(id: $0) })
+                    case .days: DaysView(month: month, onPick: open)
+                    case .voice: VoiceView { openVoice = VoiceTarget(id: $0) }
+                    case .highlights: HighlightsView(onPick: open)
+                    case .habits: HabitsView()
                     }
-                    .padding(.horizontal, Metrics.side)
-                    .padding(.bottom, 24)
                 }
+                .padding(.horizontal, Metrics.side)
+                .padding(.bottom, 24)
             }
         }
         .padding(.top, 8)
         .safeAreaInset(edge: .bottom) { dock }
         #endif
-    }
-
-    /// Voice appears only when the app supplied a voice notes screen.
-    private var tabOptions: [HomeTab] {
-        HomeTab.allCases.filter { $0 != .voice || voice != nil }
     }
 
     private func open(_ date: String) {
@@ -138,6 +140,28 @@ struct RootView: View {
             }
             .font(.system(size: 22))
             Spacer()
+            if let recorder = host.recorder {
+                Button {
+                    showingRecorder = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Circle().fill(recorder.connected ? Color(hex: 0x2E9E5B) : Palette.gray.opacity(0.5)).frame(width: 7, height: 7)
+                        Image(systemName: recorder.recording ? "waveform" : "rectangle.portrait")
+                            .font(.system(size: 12, weight: .medium))
+                        if recorder.connected, let battery = recorder.battery {
+                            Text("\(battery)%").font(.system(size: 12, weight: .semibold))
+                        }
+                    }
+                    .foregroundStyle(Palette.body)
+                    .padding(.horizontal, 10)
+                    .frame(height: 32)
+                    .background(Palette.card, in: Capsule())
+                    .shadow(color: .black.opacity(0.07), radius: 1, y: 1)
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(recorder.connected ? "Recorder connected" : "Recorder not connected")
+            }
             Button {
                 showingSettings = true
             } label: {
@@ -153,7 +177,7 @@ struct RootView: View {
         HStack(spacing: 2) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 2) {
-                    ForEach(tabOptions) { option in
+                    ForEach(HomeTab.allCases) { option in
                         Button(option.rawValue) { tab = option }
                             .buttonStyle(TabChipStyle(isOn: tab == option, inset: 9))
                             .accessibilityAddTraits(tab == option ? .isSelected : [])
@@ -198,6 +222,22 @@ struct RootView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Search your days")
+            if host.newVoiceNote != nil {
+                Button {
+                    if let id = host.newVoiceNote?() {
+                        openVoice = VoiceTarget(id: id)
+                    }
+                } label: {
+                    Image(systemName: "mic")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(.white)
+                        .frame(width: 52, height: 52)
+                        .background(Palette.ink, in: RoundedRectangle(cornerRadius: Metrics.barCorner, style: .continuous))
+                        .shadow(color: .black.opacity(0.18), radius: 12, y: 5)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Record a voice note")
+            }
             Button {
                 open(DayKey.today)
             } label: {

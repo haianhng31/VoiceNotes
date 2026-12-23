@@ -12,6 +12,7 @@ struct SettingsView: View {
     @State private var reminderDenied = false
     @State private var editingActivities = false
     @State private var editingHabits = false
+    @State private var showingRecorder = false
     @State private var sonioxKey = Keychain.get(Keychain.sonioxAccount)
     @AppStorage("dictationLanguages") private var dictationLanguages = ""
     @AppStorage("lastBackupExport") private var lastExport = 0.0
@@ -73,6 +74,15 @@ struct SettingsView: View {
                             .buttonStyle(TabChipStyle(isOn: true))
                         }
                     }
+                    if BebeHost.shared.recorderSettings != nil {
+                        SettingsSection(title: "Recorder and voice notes") {
+                            Text("Pair the recorder, choose its wallpaper and mood faces, and set up transcription.")
+                                .font(.system(size: 13))
+                                .foregroundStyle(Palette.gray)
+                            Button("Recorder and transcription") { showingRecorder = true }
+                                .buttonStyle(TabChipStyle(isOn: true))
+                        }
+                    } else {
                     SettingsSection(title: "Dictation") {
                         Text("The microphone button on a note records your voice and sends the recording to Soniox to be turned into text. It needs your own Soniox API key, which is kept in this device's keychain.")
                             .font(.system(size: 13))
@@ -90,6 +100,7 @@ struct SettingsView: View {
                             .padding(.horizontal, 12)
                             .frame(height: Metrics.control)
                             .background(Palette.window, in: RoundedRectangle(cornerRadius: Metrics.controlCorner, style: .continuous))
+                    }
                     }
                     SettingsSection(title: "iCloud sync") {
                         Text("Your journal is kept in your private iCloud and stays in step across your iPhone and Mac.")
@@ -142,6 +153,11 @@ struct SettingsView: View {
             }
         }
         .background(Palette.window.ignoresSafeArea())
+        .sheet(isPresented: $showingRecorder) {
+            if let settings = BebeHost.shared.recorderSettings?() {
+                settings
+            }
+        }
         .sheet(isPresented: $editingHabits) {
             HabitsEditor()
                 .environmentObject(store)

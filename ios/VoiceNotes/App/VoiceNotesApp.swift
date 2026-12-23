@@ -9,8 +9,9 @@ struct VoiceNotesApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // The journal is the app's frame; the original VoiceNotes screen lives in its Voice tab.
-            BebeRootView(voice: AnyView(NotesListView()))
+            // The journal is the app's frame; the recorder's screens plug into it through JournalBridge.
+            BebeRootView()
+                .modifier(JournalBridge())
                 .environment(appDelegate.settings)
                 .environment(appDelegate.icons)
                 .environment(appDelegate.wallpaper)

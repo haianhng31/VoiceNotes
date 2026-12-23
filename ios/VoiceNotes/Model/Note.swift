@@ -36,6 +36,8 @@ final class Note {
     var sonioxFileId: String?
     var sonioxTranscriptionId: String?
     var errorMessage: String?
+    /// True when the recorder made this note, false when the phone's microphone or keyboard did.
+    var fromDevice: Bool = false
 
     init(createdAt: Date = Date(), title: String = "", body: String = "", audioFileName: String? = nil, transcription: TranscriptionState = .none) {
         self.id = UUID()

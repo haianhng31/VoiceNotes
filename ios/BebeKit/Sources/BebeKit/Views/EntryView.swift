@@ -26,6 +26,8 @@ struct EntryView: View {
     @State private var writing = false
     @State private var editingHabits = false
     @State private var editingActivities = false
+    @State private var openVoice: VoiceTarget?
+    @State private var showingPage = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -45,10 +47,27 @@ struct EntryView: View {
             ScrollView {
                 VStack(spacing: 12) {
                     moodCard
+                    voiceCard
                     habitsCard
                     activitiesCard
                     noteCard
                     photosCard
+                    if BebeHost.shared.dayPage != nil {
+                        Button {
+                            showingPage = true
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "photo.on.rectangle.angled").font(.system(size: 14, weight: .semibold))
+                                Text("Open this day's page").font(.system(size: 14, weight: .semibold))
+                            }
+                            .foregroundStyle(Palette.body)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: Metrics.control)
+                            .background(Palette.chip, in: RoundedRectangle(cornerRadius: Metrics.controlCorner, style: .continuous))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
                     if exists {
                         Button("Delete this day") { confirmingDelete = true }
                             .buttonStyle(.plain)
@@ -72,6 +91,20 @@ struct EntryView: View {
         }
         .cover(isPresented: $writing) {
             NotePage(text: $note, date: date, mood: mood)
+        }
+        .sheet(item: $openVoice) { target in
+            if let editor = BebeHost.shared.voiceEditor?(target.id) {
+                editor
+            } else {
+                VoiceDetail(id: target.id)
+                    .environmentObject(store)
+                    .page()
+            }
+        }
+        .cover(isPresented: $showingPage) {
+            if let page = BebeHost.shared.dayPage?(date) {
+                page
+            }
         }
         .sheet(isPresented: $editingActivities, onDismiss: { activities = store.activities() }) {
             ActivitiesEditor()
@@ -166,6 +199,27 @@ struct EntryView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
+    }
+
+    @ViewBuilder
+    private var voiceCard: some View {
+        let notes = store.voiceNotes(on: date)
+        if !notes.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text("Voice notes").sectionLabel()
+                    Spacer()
+                    Text(notes.count == 1 ? "1 note" : "\(notes.count) notes").font(.system(size: 13)).foregroundStyle(Palette.gray)
+                }
+                VoiceCard(notes: notes) { openVoice = VoiceTarget(id: $0) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 14)
+            .padding(.top, 12)
+            .padding(.bottom, 2)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: Metrics.cardCorner, style: .continuous))
+            .shadow(color: .black.opacity(0.07), radius: 1, y: 1)
+        }
     }
 
     @ViewBuilder

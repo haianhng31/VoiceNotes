@@ -184,6 +184,7 @@ final class DeviceLink {
             return
         }
         let note = Note(audioFileName: fileName, transcription: .recording)
+        note.fromDevice = true
         context.insert(note)
         try? context.save()
         activeChannel = channel

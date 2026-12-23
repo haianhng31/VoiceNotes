@@ -112,6 +112,26 @@ enum Schema {
                 );
                 """)
         }
+        migrator.registerMigration("v7-voice") { db in
+            try db.execute(sql: """
+                CREATE TABLE voice_notes (
+                    id       TEXT PRIMARY KEY NOT NULL,
+                    date     TEXT NOT NULL,
+                    created  REAL NOT NULL,
+                    modified REAL NOT NULL,
+                    title    TEXT NOT NULL DEFAULT '',
+                    body     TEXT NOT NULL DEFAULT '',
+                    duration REAL,
+                    audio    TEXT,
+                    state    INTEGER NOT NULL DEFAULT 0,
+                    status   TEXT NOT NULL DEFAULT '',
+                    device   INTEGER NOT NULL DEFAULT 0,
+                    -- 1 when this device's recorder or microphone made the note; 0 when it arrived from iCloud.
+                    local    INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE INDEX voice_notes_by_date ON voice_notes(date, created);
+                """)
+        }
         return migrator
     }
 

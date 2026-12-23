@@ -114,6 +114,10 @@ final class CloudSync: ObservableObject, CKSyncEngineDelegate {
             engine.state.add(pendingRecordZoneChanges: files.map { .deleteRecord(Self.id("photo-" + $0)) })
         case .lists:
             engine.state.add(pendingRecordZoneChanges: [.saveRecord(Self.id("lists"))])
+        case .voice(let id):
+            engine.state.add(pendingRecordZoneChanges: [.saveRecord(Self.id("voice-" + id))])
+        case .voiceDeleted(let id):
+            engine.state.add(pendingRecordZoneChanges: [.deleteRecord(Self.id("voice-" + id))])
         case .everything:
             queueEverything()
         }
@@ -122,15 +126,20 @@ final class CloudSync: ObservableObject, CKSyncEngineDelegate {
 
     private func queueEverything() {
         guard let engine else { return }
-        let found = store.read { db -> ([String], [String]) in
-            (try String.fetchAll(db, sql: "SELECT date FROM days"), try String.fetchAll(db, sql: "SELECT filename FROM photos"))
+        let found = store.read { db -> ([String], [String], [String]) in
+            (
+                try String.fetchAll(db, sql: "SELECT date FROM days"),
+                try String.fetchAll(db, sql: "SELECT filename FROM photos"),
+                try String.fetchAll(db, sql: "SELECT id FROM voice_notes WHERE local = 1 AND state != 1")
+            )
         }
-        let (dates, files) = found ?? ([], [])
+        let (dates, files, voices) = found ?? ([], [], [])
         engine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: Self.zone))])
         engine.state.add(
             pendingRecordZoneChanges: [.saveRecord(Self.id("lists"))]
                 + dates.map { .saveRecord(Self.id("day-" + $0)) }
                 + files.map { .saveRecord(Self.id("photo-" + $0)) }
+                + voices.map { .saveRecord(Self.id("voice-" + $0)) }
         )
     }
 
@@ -298,6 +307,34 @@ final class CloudSync: ObservableObject, CKSyncEngineDelegate {
             record["photos"] = photos.isEmpty ? nil : photos as NSArray
             return record
         }
+        if name.hasPrefix("voice-") {
+            let id = String(name.dropFirst(6))
+            let found = store.read { db -> (VoiceNote, Double)? in
+                guard let row = try Row.fetchOne(
+                    db,
+                    sql: "SELECT id, date, created, title, body, duration, audio, state, status, device, modified FROM voice_notes WHERE id = ?",
+                    arguments: [id]
+                ) else { return nil }
+                return (JournalStore.voice(row), row["modified"] as Double)
+            }
+            // A note still being recorded is not uploaded; it is queued again when it finishes.
+            guard let (note, modified) = found ?? nil, note.state != .recording else { return nil }
+            let record = base(name, type: "Voice")
+            record["date"] = note.date as NSString
+            record["created"] = note.created.timeIntervalSince1970 as NSNumber
+            record["modified"] = modified as NSNumber
+            record["title"] = note.title as NSString
+            record["body"] = note.body as NSString
+            record["duration"] = note.duration.map { $0 as NSNumber }
+            record["state"] = note.state.rawValue as NSNumber
+            record["status"] = note.status as NSString
+            record["device"] = (note.fromDevice ? 1 : 0) as NSNumber
+            record["audioName"] = note.audio.map { $0 as NSString }
+            if let audio = note.audio, VoiceAudio.exists(audio) {
+                record["audio"] = CKAsset(fileURL: VoiceAudio.url(audio))
+            }
+            return record
+        }
         if name.hasPrefix("photo-") {
             let filename = String(name.dropFirst(6))
             let url = PhotoStore.url(filename)
@@ -357,6 +394,8 @@ final class CloudSync: ObservableObject, CKSyncEngineDelegate {
                 if applyDay(record) { resend.append(record.recordID) }
             case "Photo":
                 applyPhoto(record)
+            case "Voice":
+                if applyVoice(record) { resend.append(record.recordID) }
             default:
                 break
             }
@@ -369,6 +408,16 @@ final class CloudSync: ObservableObject, CKSyncEngineDelegate {
                 let files = store.photoFiles(on: date)
                 try? store.db.write { db in try db.execute(sql: "DELETE FROM days WHERE date = ?", arguments: [date]) }
                 files.forEach(PhotoStore.delete)
+            } else if type == "Voice", name.hasPrefix("voice-") {
+                let id = String(name.dropFirst(6))
+                let audio = store.voiceNote(id)?.audio
+                try? store.db.write { db in
+                    // Only a copy that came from iCloud is removed; a note this device made stays its own.
+                    try db.execute(sql: "DELETE FROM voice_notes WHERE id = ? AND local = 0", arguments: [id])
+                }
+                if store.voiceNote(id) == nil, let audio, VoiceAudio.exists(audio) {
+                    try? FileManager.default.removeItem(at: VoiceAudio.url(audio))
+                }
             } else if type == "Photo", name.hasPrefix("photo-") {
                 let filename = String(name.dropFirst(6))
                 let used = store.read { db in
@@ -498,6 +547,36 @@ final class CloudSync: ObservableObject, CKSyncEngineDelegate {
             print("could not apply \(name) from iCloud: \(error)")
         }
         obsolete.forEach(PhotoStore.delete)
+        return localIsNewer
+    }
+
+    /// Returns true when this device's copy of the voice note is newer and should be uploaded.
+    private func applyVoice(_ record: CKRecord) -> Bool {
+        let name = record.recordID.recordName
+        guard name.hasPrefix("voice-"), let date = record["date"] as? String else { return false }
+        let id = String(name.dropFirst(6))
+        let remote = (record["modified"] as? Double) ?? 0
+        let audio = (record["audioName"] as? String).flatMap { $0.contains("/") ? nil : $0 }
+        let note = VoiceNote(
+            id: id, date: date, created: Date(timeIntervalSince1970: (record["created"] as? Double) ?? remote),
+            title: (record["title"] as? String) ?? "", body: (record["body"] as? String) ?? "",
+            duration: record["duration"] as? Double, audio: audio,
+            state: VoiceNote.State(rawValue: (record["state"] as? Int) ?? 0) ?? .done,
+            status: (record["status"] as? String) ?? "", fromDevice: ((record["device"] as? Int) ?? 0) != 0
+        )
+        var localIsNewer = false
+        try? store.db.write { db in
+            let local = try Double.fetchOne(db, sql: "SELECT modified FROM voice_notes WHERE id = ?", arguments: [id])
+            if let local, local >= remote {
+                localIsNewer = local > remote
+                return
+            }
+            try JournalStore.upsertVoice(db, note, modified: remote, local: nil)
+            try JournalStore.refreshSearchText(db, date: date)
+        }
+        if let audio, !VoiceAudio.exists(audio), let asset = record["audio"] as? CKAsset, let source = asset.fileURL {
+            try? FileManager.default.copyItem(at: source, to: VoiceAudio.url(audio))
+        }
         return localIsNewer
     }
 

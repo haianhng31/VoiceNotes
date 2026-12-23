@@ -3,6 +3,9 @@ import GRDB
 
 /// The journal: one SQLite file holding days, activities, the full-text index and the vectors.
 final class JournalStore: ObservableObject {
+    /// One journal per app, shared by the interface, sync and the host app.
+    static let shared = JournalStore()
+
     let db: DatabaseQueue
 
     /// What a local edit touched, so sync knows what to upload.
@@ -12,6 +15,8 @@ final class JournalStore: ObservableObject {
         case photosAdded([String])
         case photosRemoved([String])
         case lists
+        case voice(String)
+        case voiceDeleted(String)
         case everything
     }
 
@@ -331,12 +336,111 @@ final class JournalStore: ObservableObject {
         if !note.isEmpty {
             parts.append(note)
         }
+        let spoken = try Row.fetchAll(
+            db, sql: "SELECT title, body FROM voice_notes WHERE date = ? AND state = 0 ORDER BY created", arguments: [date]
+        ).map { [$0["title"] as String, $0["body"] as String].filter { !$0.isEmpty }.joined(separator: ". ") }.filter { !$0.isEmpty }
+        if !spoken.isEmpty {
+            parts.append("Voice notes: " + spoken.joined(separator: ". "))
+        }
         let text = parts.joined(separator: ". ")
         if text != (row["search_text"] as String) {
             try db.execute(
                 sql: "UPDATE days SET search_text = ?, embedded_model = NULL WHERE date = ?", arguments: [text, date]
             )
         }
+    }
+
+    // MARK: Voice notes
+
+    private static let voiceColumns = "id, date, created, title, body, duration, audio, state, status, device"
+
+    static func voice(_ row: Row) -> VoiceNote {
+        VoiceNote(
+            id: row["id"], date: row["date"], created: Date(timeIntervalSince1970: row["created"]),
+            title: row["title"], body: row["body"], duration: row["duration"], audio: row["audio"],
+            state: VoiceNote.State(rawValue: row["state"]) ?? .done, status: row["status"], fromDevice: row["device"]
+        )
+    }
+
+    func voiceNotes(on date: String) -> [VoiceNote] {
+        read { db in
+            try Row.fetchAll(
+                db, sql: "SELECT \(Self.voiceColumns) FROM voice_notes WHERE date = ? ORDER BY created", arguments: [date]
+            ).map(Self.voice)
+        } ?? []
+    }
+
+    /// Newest first.
+    func voiceNotes(limit: Int = 500) -> [VoiceNote] {
+        read { db in
+            try Row.fetchAll(
+                db, sql: "SELECT \(Self.voiceColumns) FROM voice_notes ORDER BY created DESC LIMIT \(limit)"
+            ).map(Self.voice)
+        } ?? []
+    }
+
+    func voiceNote(_ id: String) -> VoiceNote? {
+        read { db in
+            try Row.fetchOne(db, sql: "SELECT \(Self.voiceColumns) FROM voice_notes WHERE id = ?", arguments: [id]).map(Self.voice)
+        } ?? nil
+    }
+
+    static func upsertVoice(_ db: Database, _ note: VoiceNote, modified: Double, local: Bool?) throws {
+        try db.execute(
+            sql: """
+                INSERT INTO voice_notes (id, date, created, modified, title, body, duration, audio, state, status, device, local)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    date = excluded.date, created = excluded.created, modified = excluded.modified, title = excluded.title,
+                    body = excluded.body, duration = excluded.duration, audio = excluded.audio, state = excluded.state,
+                    status = excluded.status, device = excluded.device\(local == nil ? "" : ", local = excluded.local")
+                """,
+            arguments: [
+                note.id, note.date, note.created.timeIntervalSince1970, modified, note.title, note.body, note.duration,
+                note.audio, note.state.rawValue, note.status, note.fromDevice, local ?? false,
+            ]
+        )
+    }
+
+    /// Makes the journal's copy of this device's voice notes match the app's list.
+    /// Notes that arrived from iCloud are left alone: only notes this device made can be removed here.
+    func mirrorVoice(_ notes: [VoiceNote]) {
+        var changed: [String] = []
+        var removed: [String] = []
+        do {
+            try db.write { db in
+                var existing: [String: VoiceNote] = [:]
+                var local: Set<String> = []
+                for row in try Row.fetchAll(db, sql: "SELECT \(Self.voiceColumns), local FROM voice_notes") {
+                    let note = Self.voice(row)
+                    existing[note.id] = note
+                    if row["local"] as Bool { local.insert(note.id) }
+                }
+                var dates: Set<String> = []
+                let now = Date().timeIntervalSince1970
+                for note in notes where existing[note.id] != note || !local.contains(note.id) {
+                    try Self.upsertVoice(db, note, modified: now, local: true)
+                    changed.append(note.id)
+                    dates.insert(note.date)
+                    if let before = existing[note.id] { dates.insert(before.date) }
+                }
+                let kept = Set(notes.map(\.id))
+                for id in local where !kept.contains(id) {
+                    try db.execute(sql: "DELETE FROM voice_notes WHERE id = ?", arguments: [id])
+                    removed.append(id)
+                    if let before = existing[id] { dates.insert(before.date) }
+                }
+                for date in dates {
+                    try Self.refreshSearchText(db, date: date)
+                }
+            }
+        } catch {
+            print("could not mirror voice notes: \(error)")
+        }
+        guard !changed.isEmpty || !removed.isEmpty else { return }
+        revision += 1
+        changed.forEach { onChange?(.voice($0)) }
+        removed.forEach { onChange?(.voiceDeleted($0)) }
     }
 
     // MARK: Sync bookkeeping
