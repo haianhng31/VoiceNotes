@@ -1,3 +1,4 @@
+import BebeKit
 import SwiftData
 import SwiftUI
 
@@ -8,7 +9,8 @@ struct VoiceNotesApp: App {
 
     var body: some Scene {
         WindowGroup {
-            NotesListView()
+            // The journal is the app's frame; the original VoiceNotes screen lives in its Voice tab.
+            BebeRootView(voice: AnyView(NotesListView()))
                 .environment(appDelegate.settings)
                 .environment(appDelegate.icons)
                 .environment(appDelegate.wallpaper)
@@ -41,7 +43,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     override init() {
         let schema = Schema([Note.self, DayMood.self, DayCanvas.self, CanvasItem.self])
         let inMemory = ProcessInfo.processInfo.arguments.contains("-seed")
-        container = try! ModelContainer(for: schema, configurations: [ModelConfiguration(isStoredInMemoryOnly: inMemory, groupContainer: .none)])
+        container = try! ModelContainer(for: schema, configurations: [ModelConfiguration(isStoredInMemoryOnly: inMemory, groupContainer: .none, cloudKitDatabase: .none)])
         let context = container.mainContext
         settings = AppSettings()
         icons = MoodIconStore()
@@ -64,6 +66,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             }
         }
         #endif
+    }
+
+    func application(
+        _ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        // Silent pushes are how iCloud says another device changed the journal.
+        application.registerForRemoteNotifications()
+        return true
     }
 
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {

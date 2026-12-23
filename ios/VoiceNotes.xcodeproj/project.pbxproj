@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		6DC556F12A1455CBC5DC00BC /* VoiceNotesShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 92962C8BF677A76DFECF5166 /* VoiceNotesShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A535BC8503C037A1DDEB2066 /* EasyBLE in Frameworks */ = {isa = PBXBuildFile; productRef = E406BDE345134F246D0016EB /* EasyBLE */; };
+		BEBE00000000000000000001 /* BebeKit in Frameworks */ = {isa = PBXBuildFile; productRef = BEBE00000000000000000002 /* BebeKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -77,6 +78,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A535BC8503C037A1DDEB2066 /* EasyBLE in Frameworks */,
+				BEBE00000000000000000001 /* BebeKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -155,6 +157,7 @@
 			name = VoiceNotes;
 			packageProductDependencies = (
 				E406BDE345134F246D0016EB /* EasyBLE */,
+				BEBE00000000000000000002 /* BebeKit */,
 			);
 			productName = VoiceNotes;
 			productReference = 07E893385CD0674B446CD913 /* VoiceNotes.app */;
@@ -188,6 +191,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				C79491A1E21CAFF2EC5543C6 /* XCRemoteSwiftPackageReference "EasyBLE" */,
+				BEBE00000000000000000003 /* XCLocalSwiftPackageReference "BebeKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 382D0E5896844F2A4D8E8280 /* Products */;
@@ -475,6 +479,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		BEBE00000000000000000003 /* XCLocalSwiftPackageReference "BebeKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = BebeKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		C79491A1E21CAFF2EC5543C6 /* XCRemoteSwiftPackageReference "EasyBLE" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -487,6 +498,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		BEBE00000000000000000002 /* BebeKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BebeKit;
+		};
 		E406BDE345134F246D0016EB /* EasyBLE */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C79491A1E21CAFF2EC5543C6 /* XCRemoteSwiftPackageReference "EasyBLE" */;

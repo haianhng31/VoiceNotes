@@ -10,7 +10,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>VoiceNotes</string>
+	<string>bebe</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -36,11 +36,11 @@
 		<string>Bluetooth</string>
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>VoiceNotes connects to your VoiceNote recorder to receive recordings and sync moods.</string>
+	<string>bebe connects to your recorder to receive recordings and sync moods.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take photos to add to your day's page.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Record voice notes with the phone microphone.</string>
+	<string>Record voice notes and dictate journal notes with the phone microphone.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pick images to use as custom mood icons on the device.</string>
 	<key>UIBackgroundModes</key>
@@ -48,6 +48,7 @@
 		<string>bluetooth-central</string>
 		<string>fetch</string>
 		<string>processing</string>
+		<string>remote-notification</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
