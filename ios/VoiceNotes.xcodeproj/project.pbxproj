@@ -311,14 +311,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = VoiceNotes/VoiceNotes.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = YMDHD6S886;
+				DEVELOPMENT_TEAM = AUT3ZKH2J6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = VoiceNotes/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.ntna.VoiceNotes;
+				PRODUCT_BUNDLE_IDENTIFIER = com.haianhng31.VoiceNotes;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -389,7 +389,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = VoiceNotesShare/VoiceNotesShare.entitlements;
-				DEVELOPMENT_TEAM = YMDHD6S886;
+				DEVELOPMENT_TEAM = AUT3ZKH2J6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = VoiceNotesShare/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "voice notes";
@@ -398,7 +398,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.ntna.VoiceNotes.Share;
+				PRODUCT_BUNDLE_IDENTIFIER = com.haianhng31.VoiceNotes.Share;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -408,7 +408,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = VoiceNotesShare/VoiceNotesShare.entitlements;
-				DEVELOPMENT_TEAM = YMDHD6S886;
+				DEVELOPMENT_TEAM = AUT3ZKH2J6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = VoiceNotesShare/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "voice notes";
@@ -417,7 +417,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.ntna.VoiceNotes.Share;
+				PRODUCT_BUNDLE_IDENTIFIER = com.haianhng31.VoiceNotes.Share;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -430,14 +430,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = VoiceNotes/VoiceNotes.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = YMDHD6S886;
+				DEVELOPMENT_TEAM = AUT3ZKH2J6;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = VoiceNotes/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.ntna.VoiceNotes;
+				PRODUCT_BUNDLE_IDENTIFIER = com.haianhng31.VoiceNotes;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
 			};

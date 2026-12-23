@@ -1,7 +1,7 @@
 import Foundation
 
 nonisolated enum CanvasInbox {
-    static let appGroup = "group.com.ntna.VoiceNotes"
+    static let appGroup = "group.com.haianhng31.VoiceNotes"
 
     static var directory: URL? {
         guard let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) else { return nil }

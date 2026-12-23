@@ -24,7 +24,9 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>7</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSAccessorySetupBluetoothServices</key>
 	<array>
 		<string>6E400001-B5A3-F393-E0A9-E50E24DCCA9E</string>
