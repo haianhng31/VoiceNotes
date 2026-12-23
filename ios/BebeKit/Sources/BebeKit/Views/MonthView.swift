@@ -7,11 +7,14 @@ struct MonthView: View {
     /// Side of one mood tile; the Mac uses larger tiles than the phone.
     var tile: CGFloat = 40
     var showsToday = true
+    /// On the phone, tapping a logged day shows it under the calendar; tapping that card opens it.
+    var previewsOnTap = false
     let onPick: (String) -> Void
     var onVoice: ((String) -> Void)? = nil
 
     private var cellHeight: CGFloat { tile + 16 + (tile > 48 ? 10 : 0) }
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+    @State private var selected: String?
 
     var body: some View {
         let entries = store.entries(inMonth: month)
@@ -26,8 +29,17 @@ struct MonthView: View {
                 }
                 ForEach(DayKey.cells(for: month)) { cell in
                     if let key = cell.key {
-                        DayCell(day: cell.day, entry: entries[key], isToday: key == today, isFuture: key > today, tile: tile, height: cellHeight) {
-                            onPick(key)
+                        DayCell(
+                            day: cell.day, entry: entries[key], isToday: key == today, isFuture: key > today,
+                            isSelected: key == selected, tile: tile, height: cellHeight
+                        ) {
+                            if previewsOnTap, entries[key] != nil {
+                                withAnimation(.easeInOut(duration: 0.15)) {
+                                    selected = selected == key ? nil : key
+                                }
+                            } else {
+                                onPick(key)
+                            }
                         }
                     } else {
                         Color.clear.frame(height: cellHeight)
@@ -36,7 +48,9 @@ struct MonthView: View {
             }
             .card(padding: tile > 48 ? 18 : 10)
 
-            if showsToday {
+            if let selected, let entry = entries[selected] {
+                DayCard(entry: entry, title: selected == today ? "Today" : DaysView.title(selected)) { onPick(selected) }
+            } else if showsToday {
                 let voices = store.voiceNotes(on: today)
                 todayCard(entry: store.entry(on: today), today: today, voices: voices.count)
                 if let onVoice, let latest = voices.last {
@@ -47,6 +61,7 @@ struct MonthView: View {
                 }
             }
         }
+        .onChange(of: month) { selected = nil }
     }
 
     @ViewBuilder
@@ -77,6 +92,7 @@ private struct DayCell: View {
     let entry: DayEntry?
     let isToday: Bool
     let isFuture: Bool
+    var isSelected = false
     var tile: CGFloat = 40
     var height: CGFloat = 56
     let action: () -> Void
@@ -104,6 +120,13 @@ private struct DayCell: View {
     private var face: some View {
         if let entry {
             MoodFace(mood: entry.mood, size: tile, tile: true)
+                .overlay {
+                    if isSelected {
+                        RoundedRectangle(cornerRadius: corner + 3, style: .continuous)
+                            .strokeBorder(Palette.accent, lineWidth: 2)
+                            .padding(-4)
+                    }
+                }
                 .overlay(alignment: .topTrailing) {
                     if entry.highlighted {
                         Image(systemName: "star.fill")

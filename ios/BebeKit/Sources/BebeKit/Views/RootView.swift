@@ -102,7 +102,7 @@ struct RootView: View {
             ScrollView {
                 Group {
                     switch tab {
-                    case .month: MonthView(month: month, onPick: open, onVoice: { openVoice = VoiceTarget(id: $0) })
+                    case .month: MonthView(month: month, previewsOnTap: true, onPick: open, onVoice: { openVoice = VoiceTarget(id: $0) })
                     case .days: DaysView(month: month, onPick: open)
                     case .voice: VoiceView { openVoice = VoiceTarget(id: $0) }
                     case .highlights: HighlightsView(onPick: open)
@@ -147,6 +147,20 @@ struct RootView: View {
             }
             .font(.system(size: 22))
             Spacer()
+            if (tab == .month || tab == .days) && month != DayKey.startOfMonth(Date()) {
+                // Sits with the recorder chip and Settings, and only while another month is showing.
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) { month = DayKey.startOfMonth(Date()) }
+                } label: {
+                    Image(systemName: "arrow.uturn.backward")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Palette.accent)
+                        .frame(width: 36, height: Metrics.control)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Back to today")
+            }
             if let recorder = host.recorder {
                 Button {
                     showingSettings = true
