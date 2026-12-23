@@ -17,7 +17,17 @@ Also, all of the workload you might ever send to and from this device is probabl
 The mic is encoded as IMA ADPCM on the ESP32 and streamed live to the phone over BLE. The phone writes a WAV and sends it for transcription. Of course you can make a local version, but most local models are really bad at Vietnamese, which is a hard requirement in my case.
 
 - `firmware/` is the Arduino sketch for the device (`firmware/build.sh` builds and uploads with `arduino-cli`)
-- `ios/` is the iOS app
+- `ios/` is the app, now called bebe (open `ios/Bebe.xcodeproj`)
+
+## bebe: the journal around the voice notes
+
+The app is now a daily journal with the recorder built in. Each day has a mood, activities, habits to tick off, a long note, photos, the voice notes recorded that day, and the day's canvas page. Tabs: Month, Days, Voice, Highlights, Habits.
+
+- `ios/BebeKit/` is a local Swift package with the journal: a SQLite store (GRDB), on-device search (full text plus a local embedding model, no server), backup export and import, and iCloud sync through CloudKit.
+- `ios/VoiceNotes/` is the phone app: recorder pairing, transcription, the day canvas. `App/JournalBridge.swift` mirrors its notes into the journal so they are searchable and sync.
+- `ios/BebeMac/` is the Mac app (scheme `BebeMac`). It shows the same journal through iCloud. The recorder pairs with the phone only.
+
+Everything is stored on the device. iCloud sync uses your own private iCloud database. Audio is sent to Soniox only for transcription, with your own API key.
 
 ## Make your own
 
